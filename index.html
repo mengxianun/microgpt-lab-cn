@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="从英文名字开始，亲手训练一个微型 GPT。在浏览器里调权重、看前向传播、试梯度下降，零基础也能动手。">
+  <title>微型 GPT 实验室 · 零基础交互课</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="labs/widgets.css">
+  <script defer src="site.js"></script>
+  <script defer src="labs/context.js"></script>
+  <script defer src="labs/learn.js"></script>
+  <script defer src="labs/neuron.js"></script>
+  <script defer src="labs/network.js"></script>
+  <script defer src="labs/descent.js"></script>
+</head>
+<body>
+<a class="skip" href="#reading">跳到正文</a>
+<header>
+  <div class="bar-inner">
+    <a class="brand" href="#lesson-1"><img src="mark.svg" alt="" width="34" height="34">微型 GPT 实验室</a>
+    <div class="sources">
+      <a href="https://karpathy.github.io/2026/02/12/microgpt/" target="_blank" rel="noopener noreferrer">英文原文 ↗</a>
+      <a href="https://github.com/mengxianun/microgpt-lab-cn" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <aside>
+    <div class="directory"><span>课程目录</span><span class="mono">04 / 10</span></div>
+    <nav aria-label="课程目录">
+      <a href="#lesson-1" aria-current="page"><span>01</span>AI 怎么学习</a>
+      <a href="#lesson-2"><span>02</span>一个神经元</a>
+      <a href="#lesson-3"><span>03</span>神经元的分工</a>
+      <a href="#lesson-4"><span>04</span>梯度下降</a>
+    </nav>
+    <details class="plan">
+      <summary>后续课程计划</summary>
+      <ol start="5">
+        <li>反向传播与自动求导</li><li>词元与向量</li><li>注意力与 Q、K、V</li>
+        <li>拼出 Transformer</li><li>本地训练 microGPT</li><li>从 microGPT 到聊天助手</li>
+      </ol>
+    </details>
+    <p class="local">实验在本机运行<br>练习记录仅保存在当前浏览器</p>
+  </aside>
+  <main id="reading" tabindex="-1">
+  <noscript>请在浏览器中开启 JavaScript，即可切换课程并运行实验。</noscript>
+  <article id="lesson-1">
+    <div class="eyebrow">第一课 　/　 训练与推理</div>
+    <h1>AI 到底是怎么学习的？</h1>
+    <p class="lead">只给你两个字母 <code>em</code>，你会接着写什么？想到了 Emma 的人可能写 <code>m</code>，想到了 Emily 的人可能写 <code>i</code>。给同一个模型不同的练习材料，它的选择也会变。</p>
+    <p>先点底部的「从 em 续写 4 次」，看看它还没学过时会写出什么。然后选一组名字训练，观察概率的变化。每组都从相同的初始参数出发，练习 60 次。</p>
+    <section class="lab">
+      <div class="lab-label">实验 01　训练名字生成器</div>
+      <div id="mg-first-lesson">
+
+  <h3>看到 em，接下来会写什么？</h3>
+  <div class="viz-controls" role="group" aria-label="选择一组练习，从同一起点开始训练">
+    <button class="btn" type="button" aria-pressed="false" data-practice="0">只学 emma</button>
+    <button class="btn" type="button" aria-pressed="false" data-practice="1">只学 emily</button>
+    <button class="btn" type="button" aria-pressed="false" data-practice="2">交替学两个</button>
+  </div>
+  <div class="mg-note">
+    <div class="mg-cue"><span class="text-small text-muted" data-part="caption">练习前</span><span class="mg-example">em<span class="mg-answer" style="--mg-color:var(--ink1)" data-part="target">?</span><span data-part="rest"></span></span><span class="mg-example" data-part="both" hidden>em<span class="mg-answer" style="--mg-color:var(--ink2)">i</span>ly</span></div>
+    <span class="tabular-nums text-small" data-part="counter">已练 0 / 60 次</span>
+  </div>
+  <div class="mg-probs tabular-nums" role="group" aria-label="模型对下一项的预测概率">
+    <span class="mg-letter">m</span>
+    <div class="mg-track" aria-hidden="true"><div class="mg-fill" style="--mg-color:var(--ink1)"></div></div><span class="mg-num"></span>
+    <span class="mg-letter">i</span>
+    <div class="mg-track" aria-hidden="true"><div class="mg-fill" style="--mg-color:var(--ink2)"></div></div><span class="mg-num"></span>
+    <span class="text-small">其余合计</span>
+    <div class="mg-track" aria-hidden="true"><div class="mg-fill" style="--mg-color:var(--muted-foreground)"></div></div><span class="mg-num"></span>
+  </div>
+  <div class="text-small text-muted">其余 24 个字母和结束符合并显示</div>
+  <div class="mg-foot">
+    <button type="button" class="btn btn-primary" data-part="generate">从 em 续写 4 次</button>
+    <button class="btn" type="button" data-part="untrain">回到训练前</button>
+    <div class="mg-pages" aria-live="polite" aria-label="本次生成的名字" data-part="samples"></div>
+  </div>
+  <div class="sr-only" aria-live="polite" data-part="status"></div>
+</div>
+    </section>
+    <p>换成「交替学两个」，再续写几次。就算训练次数一样，四次也未必恰好各出现两次。概率描述的是每次选择的可能性。多点几次续写，模型的参数不会跟着改变。</p>
+    <h2>一份材料，五道练习题</h2>
+    <p>模型看不到后面的答案。拿 <code>emma</code> 来说，只给开头标记，它要预测 <code>e</code>。接下来依次给它正确的前缀，每次都让它预测下一项。</p>
+    <div class="sequence" aria-label="从开头到结尾的五次预测">
+      <span>开头 → <b>e</b></span><span>e → <b>m</b></span><span>em → <b>m</b></span><span>emm → <b>a</b></span><span>emma → <b>结束</b></span>
+    </div>
+    <p>每一小项叫作<strong>词元（Token）</strong>。这台模型能选的有 26 个小写字母，加上一个兼作开头和结尾的标记。实际的语言模型还可能把一段文字切成完整的词或更小的片段。</p>
+    <p>训练程序能从原文自动取出下一项当标准答案，这叫<strong>自监督学习</strong>。一个名字就能出五道题，一整篇文章自然可以出更多。</p>
+    <h2>模型改了什么？</h2>
+    <ol>
+      <li><strong>预测。</strong>模型给每个可能的下一项分配概率。</li>
+      <li><strong>对答案。</strong>它给原文中真实下一项的概率越低，扣分就越多。这个扣分叫作<strong>损失</strong>。例如正确项的概率从 10% 升到 90%，这一项的损失就从约 2.30 降到了 0.11。</li>
+      <li><strong>调整。</strong>程序算出内部哪些数字影响了损失，朝着减小损失的方向微调它们。这些可学习的数字叫作<strong>参数</strong>。在这里，每练完一个名字更新一次。</li>
+    </ol>
+    <p>训练会调整参数。训练后固定参数，按概率抽出一个字母，连回前文继续预测，直到遇见结束标记或长度上限，这叫<strong>推理</strong>。上面的实验用一个有 4,192 个参数的小型 Transformer 实时计算概率，只有两个名字可供练习。</p>
+    <details class="supplement"><summary>换个中文例子，看看上下文的作用</summary>
+      <p>试着改变前半句。这个小例子使用预设的示意概率，和上面实时训练的模型相互独立。</p>
+      <div id="next-word-kitchen">
+
+  <h3>下一处空白会填什么？</h3>
+  <div class="viz-controls" role="group" aria-label="选择句子的开头">
+    <button class="btn" type="button" aria-pressed="true">咖啡太苦</button>
+    <button class="btn" type="button" aria-pressed="false">汤太淡</button>
+    <button class="btn" type="button" aria-pressed="false">咖啡太苦，但不想加糖</button>
+  </div>
+  <div class="question"><span class="clue">咖啡太苦了</span>，我想加点<span class="blank">？</span>。</div>
+  <div class="text-small text-muted">候选词的概率（教学示例，数值为假设）</div>
+  <div class="choices tabular-nums"></div>
+  <div class="sr-only" aria-live="polite"></div>
+</div>
+    </details>
+    <h2>做过的题都对，就算学会了吗？</h2>
+    <p>一个学生背熟了 100 道题，遇到同类型的新题却全错。模型也可能出现这种情况，叫作<strong>过拟合</strong>。能把学到的规律用到新材料上，叫作<strong>泛化</strong>。要检验它，得留出一些没参与训练的例子来测试。</p>
+    <p>这里只能演示它如何学习两个名字。原作者准备了约 3.2 万个名字，默认打乱后取 1,000 个做 1,000 次训练。</p>
+    <section class="practice">
+      <h2>第一课自测</h2>
+      <details><summary>同样的模型，一个只学唐诗，一个只学代码，会怎样？</summary><p>前者更可能写出诗句，后者更可能续写代码。训练材料改变了概率分布，无法保证每次都成功。</p></details>
+      <details><summary>练习题全对，新题却全错，说明什么？</summary><p>这是过拟合的典型表现。可以用未参与训练的同类题检查泛化能力。</p></details>
+      <details><summary>保留程序，把参数全部重新随机初始化，还会拼名字吗？</summary><p>原来的拼写规律基本丢失了。程序依然能执行训练，还能重新学习。</p></details>
+    </section>
+    <a class="source" href="https://karpathy.github.io/2026/02/12/microgpt/#dataset">原文对照 · Dataset 与 Inference ↗</a>
+  </article>
+  <article id="lesson-2" hidden>
+    <div class="eyebrow">第二课 　/　 输入、权重与激活</div>
+    <h1>一个神经元怎么算？</h1>
+    <p class="lead">如果把一个参数拧大一点，模型的输出也一定会变大吗？先用两个开关和两个可调的数字试试看。</p>
+    <p>输入只有两条线索。首字母是不是 <code>e</code>？第二个字母是不是 <code>m</code>？符合就记 1，不符合就记 0。每条线索都带一个<strong>权重</strong>，决定它对总分的影响。</p>
+    <section class="lab">
+      <div class="lab-label">实验 02　拖动权重</div>
+      <div id="microgpt-l2-cell">
+
+  <h3>一个神经元，两条线索</h3>
+  <div class="viz-controls" role="group" aria-label="选择名字的开头">
+    <span>开头</span>
+    <button type="button" class="btn" aria-pressed="true" data-prefix="em">em</button>
+    <button type="button" class="btn" aria-pressed="false" data-prefix="am">am</button>
+    <button type="button" class="btn" aria-pressed="false" data-prefix="en">en</button>
+    <button type="button" class="btn" aria-pressed="false" data-prefix="an">an</button>
+  </div>
+  <div class="viz-controls">
+    <label class="form-label">
+      <span><span class="neuron-key neuron-key-a" aria-hidden="true"></span>首字母是 e 的权重　<span class="tabular-nums" data-weight="0">+1</span></span>
+      <input type="range" class="form-range" min="-4" max="4" step="1" value="1" aria-label="首字母是 e 的权重">
+    </label>
+    <label class="form-label">
+      <span><span class="neuron-key neuron-key-b" aria-hidden="true"></span>第二个字母是 m 的权重　<span class="tabular-nums" data-weight="1">+2</span></span>
+      <input type="range" class="form-range" min="-4" max="4" step="1" value="2" aria-label="第二个字母是 m 的权重">
+    </label>
+  </div>
+  <svg class="signal-svg" role="img" aria-label="两条输入分别乘以权重，加总后经过 ReLU 得到输出" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="sr-only" data-announcement aria-live="polite"></div>
+</div>
+    </section>
+    <h2>试三次，看看什么变了</h2>
+    <ol>
+      <li>选 <code>em</code>，权重设成 2 和 3。两条线索都符合，得到 1 × 2 + 1 × 3 = 5。</li>
+      <li>把第一个权重改成 −4，第二个改成 2。加总是 −2，最后输出却是 0。中间的 <strong>ReLU</strong> 保留正数，把负数变成 0，遇到 0 也输出 0。</li>
+      <li>改选 <code>am</code>，拖动第一个权重。首字母不符合，第一项变成 0 × 权重。无论怎么拖，这一项始终为 0。</li>
+    </ol>
+    <p>这就是一个简单的人工神经元。先把每条输入乘以对应的权重，全部加起来，再交给一个叫作<strong>激活函数</strong>的处理步骤。这里选用的激活函数是 ReLU。</p>
+    <div class="formula">输出 = ReLU(输入₁ × 权重₁ + 输入₂ × 权重₂)</div>
+    <p>有些神经元还会在加总后加一个独立的数，叫作偏置。这里和 microGPT 的线性层一样省略偏置。实验中的 0 和 1 是人为设计的线索，实际模型会使用一长串可以包含小数和负数的输入。</p>
+    <h2>手动找一次权重</h2>
+    <p>上一课由程序自动调参数，这次由你来。用同一组权重让 <code>em</code> 输出 1、<code>am</code> 输出 3。先从只剩一条有效线索的 <code>am</code> 开始，再切换到 <code>em</code>。</p>
+    <section class="practice">
+      <h2>第二课自测</h2>
+      <details><summary>输入都是 1，权重是 3 和 4，输出多少？</summary><p>加起来是 7，经过 ReLU 仍为 7。</p></details>
+      <details><summary>输入都是 1，权重改成 −5 和 2 呢？</summary><p>加起来是 −3，经过 ReLU 变成 0。</p></details>
+      <details><summary>刚才的双目标挑战，应该怎么设置？</summary><p>第二个权重取 3，满足 am 的要求。第一个权重取 −2，于是 em 得到 −2 + 3 = 1。</p></details>
+      <details><summary>输入全部是 0，能让这个神经元输出 100 吗？</summary><p>这里没有偏置，每项乘积都是 0，经过 ReLU 仍是 0。</p></details>
+    </section>
+    <a class="source" href="https://karpathy.github.io/2026/02/12/microgpt/#architecture">原文对照 · Architecture 中的 linear 和 ReLU ↗</a>
+  </article>
+  <article id="lesson-3" hidden>
+    <div class="eyebrow">第三课 　/　 前向传播</div>
+    <h1>两个神经元怎样分工？</h1>
+    <p class="lead">和 <code>em</code> 相比，恰好有一个字母不同就输出 1。两个字母全相同，或全不同，都输出 0。这个小任务叫作<strong>异或</strong>。</p>
+    <p>先想想上一课的单个神经元。要让 <code>am</code> 和 <code>en</code> 都输出 1，两个权重就必须都是 1。可这样一来，<code>em</code> 会输出 2，和目标 0 冲突。换两个神经元分工试试。</p>
+    <section class="lab">
+      <div class="lab-label">实验 03　沿着连线走一遍</div>
+      <div id="names-two-detect">
+
+  <h3>和 em 恰好差一个字母吗？</h3>
+  <div class="nt-row">
+    <div class="viz-controls" role="group" aria-label="选择两个字母">
+      <button type="button" class="btn" data-pair="am" aria-pressed="true">am</button>
+      <button type="button" class="btn" data-pair="en" aria-pressed="false">en</button>
+      <button type="button" class="btn" data-pair="em" aria-pressed="false">em</button>
+      <button type="button" class="btn" data-pair="an" aria-pressed="false">an</button>
+    </div>
+    <label class="form-check form-switch">
+      <input class="form-check-input" type="checkbox" checked>
+      <span class="form-check-label">使用 ReLU</span>
+    </label>
+  </div>
+  <svg class="nt-diagram" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两条输入通过两个隐藏神经元后相加输出"></svg>
+  <div class="nt-legend text-small">
+    <span><span class="nt-line" aria-hidden="true"></span>权重 +1</span>
+    <span><span class="nt-line nt-reverse" aria-hidden="true"></span>权重 −1</span>
+  </div>
+  <div class="nt-strip">
+    <button class="btn btn-primary" type="button" data-control>慢放一遍</button>
+    <span data-progress class="text-small"></span>
+  </div>
+  <div class="sr-only" aria-live="polite" data-live></div>
+</div>
+    </section>
+    <h2>分清输入和加权和</h2>
+    <p>选择 <code>en</code>，开启 ReLU 并点「慢放一遍」。输入层只负责回答两个问题。首位是 e 吗？是，记 1。第二位是 m 吗？否，记 0。所以原始输入为 <strong>(1, 0)</strong>。</p>
+    <div class="sequence"><span>输入 <b>(1, 0)</b></span><span>加权和 <b>(1, −1)</b></span><span>激活后 <b>(1, 0)</b></span><span>输出 <b>1</b></span></div>
+    <p>A 用第一项减第二项，B 用第二项减第一项。两个结果经过 ReLU 后，A 只在首位匹配、第二位不匹配时输出 1，B 只在相反的情况下输出 1。最后把两者相加。</p>
+    <p>中间这两个神经元构成<strong>隐藏层</strong>。从输入开始，沿着连线完成计算，直到拿到输出，这一趟叫<strong>前向传播</strong>。</p>
+    <h2>试着关掉 ReLU</h2>
+    <p>再次输入 <code>en</code>，A 得到 1，B 得到 −1。两个结果直接相加，刚好抵消。换任何输入，这两路都互为相反数。ReLU 截断了负数，才让这个网络保留了有用的差异。</p>
+    <p>更一般地，连续乘 2、乘 3、乘 4 可以合成一次乘 24。只有线性计算的网络，层数再多也能合并成一层。ReLU 引入了非线性，让多层网络能表示更复杂的关系。</p>
+    <h2>数一数，权重在哪儿？</h2>
+    <p>每根线对应一个权重。三列分别有 3、5、2 个节点，相邻两列的节点两两相连。点击下面的按钮，逐段数线。</p>
+    <section class="lab count-lab">
+      <div class="lab-label">实验 03-B　数连接</div>
+      <div class="viz-controls" role="group" aria-label="高亮连接">
+        <button class="btn" data-count="0" aria-pressed="true">输入 → 隐藏</button>
+        <button class="btn" data-count="1" aria-pressed="false">隐藏 → 输出</button>
+        <button class="btn" data-count="2" aria-pressed="false">两段合计</button>
+      </div>
+      <svg id="connections" role="img" aria-label="3 个输入连接 5 个隐藏神经元，再连接 2 个输出"></svg>
+      <output id="edge-count" aria-live="polite"></output>
+    </section>
+    <p>在 microGPT 中，负责分别加工每个位置的前馈网络（MLP）先把 16 个数字变成 64 个，经过 ReLU，再变回 16 个。这两组连接共有 16 × 64 + 64 × 16 = <strong>2,048 个权重</strong>。这只占整个模型的一部分，其他参数还用在嵌入、注意力和最后的输出层。</p>
+    <section class="practice">
+      <h2>第三课自测</h2>
+      <details><summary>输入 am 时，原始输入、加权和、激活值和输出依次是什么？</summary><p>原始输入 (0, 1)，加权和 (−1, 1)，激活后 (0, 1)，最后输出 1。负号来自连线上的权重。</p></details>
+      <details><summary>100 层只有线性计算的网络，可以合并吗？</summary><p>可以。要突破单层线性映射的表达能力，需要引入非线性。</p></details>
+      <details><summary>3 → 5 → 2 的全连接网络，没有偏置，一共多少个权重？</summary><p>第一段有 3 × 5 = 15 个，第二段有 5 × 2 = 10 个。两段合计 25 个。</p></details>
+      <details><summary>目标是 100，预测是 20。把所有参数一起调大可行吗？</summary><p>取决于各参数的作用。有的参数会把结果推高，有的却会把它拉低。下一课可以亲手试一遍。</p></details>
+    </section>
+    <a class="source" href="https://karpathy.github.io/2026/02/12/microgpt/#parameters">原文对照 · Parameters 与 MLP block ↗</a>
+  </article>
+  <article id="lesson-4" hidden>
+    <div class="eyebrow">第四课 　/　 损失函数与梯度下降</div>
+    <h1>猜了 20，怎么接近 100？</h1>
+    <p class="lead">如果有一百万个参数，能不能先一起加一点，看表现好不好，再拆成两组分别试？用两个参数就能看出，这种办法什么时候有效，什么时候会错过机会。</p>
+    <h2>从两组参数开始</h2>
+    <p>把模型压缩成一次减法。预测值等于 A 减 B，初始值为 40 − 20 = 20，目标是 100。先点「一起 +1」，再分别试「只给 A +1」和「只给 B +1」。观察哪种操作让预测更接近目标。</p>
+    <section class="lab" id="gradient-lab">
+      <div class="lab-label">实验 04　试探方向与步长</div>
+      <h3>把预测值调到 100</h3>
+      <div class="metrics">
+        <span>A <strong id="a-val">40</strong></span><span>B <strong id="b-val">20</strong></span>
+        <span>预测 <strong id="y-val">20</strong></span><span>损失 <strong id="loss-val">3200</strong></span>
+      </div>
+      <svg id="history" role="img" aria-label="预测随调整次数变化的折线图"></svg>
+      <div class="viz-controls">
+        <button class="btn" data-shift="both">一起 +1</button><button class="btn" data-shift="a">只给 A +1</button>
+        <button class="btn" data-shift="b">只给 B +1</button><button class="btn" id="restart">重新开始</button>
+      </div>
+      <hr>
+      <div class="viz-controls">
+        <label for="rate">学习率</label>
+        <select id="rate" class="btn">
+          <option value="0.1">0.1</option><option value="0.25" selected>0.25</option>
+          <option value="0.5">0.5</option><option value="1">1</option><option value="1.1">1.1</option>
+        </select>
+        <button class="btn btn-primary" id="one-step">下降一步</button>
+        <button class="btn" id="auto-step">连走 8 步</button>
+      </div>
+      <output id="slope-caption" aria-live="polite"></output>
+    </section>
+    <h2>第一步，先定义“做得更好”</h2>
+    <p>A 和 B 一起加 1，预测还是 20。从这个结果看不出两个参数有没有用。分开试就知道，A 增大会提高预测，B 增大会降低预测。</p>
+    <p>但预测变大也未必总是好事。已经到 105 了，再加到 106 就离目标更远。我们需要一个两边都能用的扣分规则。为方便计算，先用<strong>平方损失的一半</strong>。</p>
+    <div class="formula">损失 = (预测 − 100)² ÷ 2</div>
+    <p>猜 90 和猜 110 都偏了 10，损失都是 50。猜 20 偏了 80，损失为 3,200。误差翻倍，损失会变成四倍。目标是降低这个分数。</p>
+    <h2>第二步，找出每个参数的方向</h2>
+    <p>想象把 A 向上拨一丁点，B 先不动。损失会升还是降？变化有多快？每个参数各算一个这样的变化率，放在一起就是<strong>梯度</strong>。</p>
+    <p>在这个例子里，A 的变化率是「预测 − 100」，B 的变化率正好相反。起点的梯度是 <strong>(−80, +80)</strong>。负号说明增加 A 能降低损失，正号说明减小 B 能降低损失。两者都能帮忙，方向正好相反。</p>
+    <details class="supplement"><summary>为什么是 −80 和 +80？用计算器也能试</summary>
+      <p>只把 A 增加 0.01，预测变成 20.01，损失变成 3199.20005。损失的变化量除以 0.01，得到约 −79.995。只把 B 增加 0.01，同样算出约 +80.005。试探的幅度越接近 0，这两个结果就越接近 −80 和 +80。</p>
+    </details>
+    <h2>第三步，朝下坡走多远？</h2>
+    <p>我们沿梯度的反方向走，步子由<strong>学习率</strong>控制。点「重新开始」，选 0.25，再点「下降一步」。A 从 40 加到 60，B 从 20 减到 0。预测变为 60，损失从 3,200 降到 800。</p>
+    <div class="formula">新参数 = 旧参数 − 学习率 × 对应的变化率</div>
+    <p>继续走，预测依次接近 80、90、95。把学习率换成 1，重新开始后连走 8 步，观察预测如何跳过目标。再换成 1.1，看看为什么有时训练会越走越远。</p>
+    <h2>回到真实的 GPT</h2>
+    <p>逐组试探可以发现方向，但组内的影响可能相互抵消。若逐个测试一百万个参数，一轮就要做大量重复计算。神经网络能沿计算过程反向传递变化率，高效地求出整组梯度，这就是下一课的<strong>反向传播</strong>。</p>
+    <p>本课为了便于心算，使用两个参数和平方损失。microGPT 给下一个词元打分时用交叉熵衡量预测误差，还用 Adam 结合过去的梯度来调整步子。它的训练目标是在很多例子上降低平均损失。</p>
+    <section class="practice">
+      <h2>第四课自测</h2>
+      <details><summary>A、B 一起加 1，结果没变，能推断两个参数都没用吗？</summary><p>不能。A 和 B 的影响刚好抵消了，单独动一个就看得出来。</p></details>
+      <details><summary>如果当前预测已经是 120，想靠近 100，两个参数该往哪边调？</summary><p>此时 A 的变化率为 +20，B 为 −20。应该减小 A、增加 B，用足够小的步长降低损失。</p></details>
+      <details><summary>从 20 开始，为什么学习率 1 会在两个值间来回跳？</summary><p>第一次 A 加 80、B 减 80，预测变成 180。第二次恰好反过来，预测回到 20。两边离目标都是 80，损失没有降低。这个结论针对本课的模型和损失函数。</p></details>
+      <details><summary>什么学习率能从起点一步到 100？</summary><p>选 0.5。A 增加 40，B 减少 40，预测为 80 − (−20) = 100。这个数值只适用于这里的特定问题。</p></details>
+    </section>
+    <a class="source" href="https://karpathy.github.io/2026/02/12/microgpt/#training-loop">原文对照 · Training loop ↗</a>
+  </article>
+  <div class="pager"><a id="prev" hidden>上一课</a><a id="next">下一课</a></div>
+  <footer>参考 Andrej Karpathy 的 <a href="https://karpathy.github.io/2026/02/12/microgpt/">microGPT</a> 编写的独立中文教学实验。</footer>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,60 @@
+
+#next-word-kitchen {display:grid; gap:1em; padding-block:.3em .65em}
+#next-word-kitchen .question {font-size:1.23em; line-height:1.85; font-weight:500}
+#next-word-kitchen .clue {background:color-mix(in srgb,var(--viz-series-1) 14%, transparent);border-radius:.22em;padding:.12em .23em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#next-word-kitchen .blank {display:inline-block;min-width:2.9em;text-align:center;border-bottom:2px solid var(--viz-series-1);line-height:1.35}
+#next-word-kitchen .choices {display:grid;grid-template-columns:3em minmax(0,1fr) 3.4em;align-items:center;gap:.8em .65em}
+#next-word-kitchen .choice-line {display:contents}
+#next-word-kitchen .top-word {font-weight:600}
+#next-word-kitchen .bar {background:color-mix(in srgb, var(--foreground) 7%,transparent);height:.78em;border-radius:5px;overflow:hidden}
+#next-word-kitchen .fill {height:100%;background:var(--viz-series-1);border-radius:inherit}
+@media(prefers-reduced-motion:no-preference){#next-word-kitchen .fill {transition:width .32s ease-out}}
+
+#mg-first-lesson {display:grid;gap:1em;padding-block:.45em .8em;--ink1:var(--viz-series-1);--ink2:var(--viz-series-2)}
+#mg-first-lesson h3 {padding-inline-end:0}
+#mg-first-lesson .mg-note {display:flex;align-items:center;justify-content:space-between;gap:.6em;flex-wrap:wrap}
+#mg-first-lesson .mg-cue {display:flex;align-items:center;gap:.65em;min-height:2.8em;flex-wrap:wrap}
+#mg-first-lesson .mg-example {font:500 1.4em/1.55 ui-monospace,monospace;letter-spacing:.04em}
+#mg-first-lesson .mg-answer {display:inline-block;min-width:1.1em;text-align:center;border-radius:.23em;background:color-mix(in srgb,var(--mg-color) 16%,transparent);text-decoration:underline;text-underline-offset:.17em}
+#mg-first-lesson .mg-probs {display:grid;grid-template-columns:minmax(4.5em,auto) minmax(0,1fr) 4.6em;align-items:center;gap:.9em .7em}
+#mg-first-lesson .mg-letter {font:500 1.26em ui-monospace,monospace}
+#mg-first-lesson .mg-track {height:.92em;overflow:hidden;background:color-mix(in srgb,var(--foreground) 7%,transparent);border-radius:.24em}
+#mg-first-lesson .mg-fill {height:100%;width:0;border-radius:inherit;background:var(--mg-color)}
+#mg-first-lesson .mg-probs .mg-num {text-align:end}
+#mg-first-lesson .mg-foot {display:flex;align-items:center;gap:.75em 1em;flex-wrap:wrap;padding-top:1em;border-top:1px solid var(--border)}
+#mg-first-lesson .mg-pages {display:flex;align-items:center;gap:.45em 1.15em;flex-wrap:wrap;min-width:0}
+#mg-first-lesson .mg-sample {font:500 1.1em/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+#mg-first-lesson .mg-sample b {font-weight:600;background:color-mix(in srgb,var(--mg-color) 16%,transparent);border-radius:.2em}
+@media (prefers-reduced-motion:no-preference) {
+  #mg-first-lesson .mg-fill {transition:width 75ms linear}
+  #mg-first-lesson .mg-sample {animation:mg-emerge .25s ease-out both}
+  @keyframes mg-emerge {from {opacity:0;transform:translateY(.22em)} to {opacity:1;transform:none}}
+}
+
+#microgpt-l2-cell {display:grid;gap:1em;padding-block:.25em .5em}
+#microgpt-l2-cell .neuron-key {display:inline-block;width:.72em;height:.72em;vertical-align:.02em;margin-inline-end:.4em}
+#microgpt-l2-cell .neuron-key-a {background:var(--viz-series-1);border-radius:50%}
+#microgpt-l2-cell .neuron-key-b {background:var(--viz-series-2);border-radius:2px}
+#microgpt-l2-cell .signal-svg {width:100%;height:192px;display:block;overflow:visible}
+#microgpt-l2-cell .signal-svg text {font-family:inherit;fill:var(--foreground);text-anchor:middle;dominant-baseline:central;font-size:13px;font-variant-numeric:tabular-nums}
+#microgpt-l2-cell .signal-svg .cell-value {font-size:20px;font-weight:500}
+#microgpt-l2-cell .signal-svg .cell-effect {font-size:15px;font-weight:500}
+#microgpt-l2-cell .signal-svg .signal {stroke-linejoin:round;stroke-linecap:round;fill:none}
+@media(prefers-reduced-motion:no-preference) {
+  #microgpt-l2-cell .signal {transition:stroke-width .15s ease,stroke .15s ease}
+}
+
+#names-two-detect {display:grid;gap:.85em;padding-block:.45em .65em;--thin:color-mix(in srgb,var(--foreground) 23%,var(--background));--edge:color-mix(in srgb,var(--foreground) 63%,var(--background))}
+#names-two-detect h3 {padding-inline-end:0}
+#names-two-detect .nt-row {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65em}
+#names-two-detect .nt-diagram {display:block;width:100%;height:294px;overflow:visible}
+#names-two-detect .nt-diagram text {font-family:inherit;fill:var(--foreground);text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums;font-size:13px}
+#names-two-detect .nt-diagram .nt-layer {font-weight:500;font-size:14px}
+#names-two-detect .nt-diagram .nt-detail {font-size:12px;fill:var(--muted-foreground)}
+#names-two-detect .nt-diagram .nt-value {font-weight:500;font-size:20px}
+#names-two-detect .nt-diagram .nt-weight {font-size:12px;font-weight:500}
+#names-two-detect .nt-diagram path {stroke-linejoin:round;stroke-linecap:round}
+#names-two-detect .nt-strip {display:flex;flex-wrap:wrap;align-items:center;gap:.65em 1em}
+#names-two-detect .nt-line {display:inline-block;width:1.7em;margin-right:.42em;vertical-align:.32em;border-top:2px solid var(--edge)}
+#names-two-detect .nt-reverse {border-top-style:dashed}
+#names-two-detect .nt-legend {display:flex;gap:1.5em;justify-content:center;flex-wrap:wrap}
