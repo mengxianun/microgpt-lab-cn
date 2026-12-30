@@ -1,0 +1,22 @@
+#bp-flow { display: grid; gap: .85em; padding-block: .35em; }
+#bp-flow .bp-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6em; }
+#bp-flow .bp-graph { display: block; width: 100%; height: 312px; overflow: visible; }
+#bp-flow .bp-graph text { fill: var(--foreground); text-anchor: middle; dominant-baseline: central; font: 13px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+#bp-flow .bp-graph .bp-number { font-weight: 600; font-size: 19px; }
+#bp-flow .bp-graph .bp-small { font-size: 12px; }
+#bp-flow .bp-graph .bp-heavy { font-size: 14px; font-weight: 600; }
+#bp-flow .bp-graph path { stroke-linejoin: round; stroke-linecap: round; fill: none; }
+#bp-branches {display:grid;gap:1em}
+#bp-branches .bp-head {display:flex;align-items:center;justify-content:space-between;gap:.75em;flex-wrap:wrap}
+#bp-branches .bp-split {display:block;width:100%;height:207px;overflow:visible}
+#bp-branches text {fill:var(--foreground);text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}
+#bp-branches output, #lesson-5 .bp-explanation {display:block;background:var(--soft);padding:.85em 1em;border-radius:8px;font-size:.93em;font-variant-numeric:tabular-nums}
+#lesson-5 .bp-explanation {margin:.7em 0 0}
+#lesson-5 pre {font: .91rem/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:.9rem;border:1px solid var(--border);background:var(--background);color:var(--foreground);border-radius:8px}
+#lesson-5 .lab h3{margin-bottom:.7em}
+#lesson-5 .equation {font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+#lesson-5 .quick-check {border-block:1px solid var(--border);padding-block:1em}
+#lesson-5 .quick-check output {display:block;color:var(--brand);margin-top:.75rem}
+#lesson-5 .quick-check output:empty {display:none}
+#lesson-5 .quick-check .btn {background:var(--background);border:1px solid var(--border);padding:.5em 1em;font:inherit;min-height:44px;color:inherit;border-radius:8px}
+#lesson-5 .quick-check .btn[aria-pressed=true],#lesson-5 .quick-check .btn:hover {border-color:var(--brand);color:var(--brand);background:var(--soft)}

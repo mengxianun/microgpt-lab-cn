@@ -4,17 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="从英文名字开始，亲手训练一个微型 GPT。在浏览器里调权重、看前向传播、试梯度下降，零基础也能动手。">
+  <meta name="description" content="从英文名字开始，亲手训练一个微型 GPT。在浏览器里调权重、试梯度下降、慢放反向传播，零基础也能动手。">
   <title>微型 GPT 实验室 · 零基础交互课</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="labs/widgets.css">
+  <link rel="stylesheet" href="labs/backprop.css">
   <script defer src="site.js"></script>
   <script defer src="labs/context.js"></script>
   <script defer src="labs/learn.js"></script>
   <script defer src="labs/neuron.js"></script>
   <script defer src="labs/network.js"></script>
   <script defer src="labs/descent.js"></script>
+  <script defer src="labs/backprop.js"></script>
 </head>
 <body>
 <a class="skip" href="#reading">跳到正文</a>
@@ -29,17 +31,18 @@
 </header>
 <div class="layout">
   <aside>
-    <div class="directory"><span>课程目录</span><span class="mono">04 / 10</span></div>
+    <div class="directory"><span>课程目录</span><span class="mono">05 / 10</span></div>
     <nav aria-label="课程目录">
       <a href="#lesson-1" aria-current="page"><span>01</span>AI 怎么学习</a>
       <a href="#lesson-2"><span>02</span>一个神经元</a>
       <a href="#lesson-3"><span>03</span>神经元的分工</a>
       <a href="#lesson-4"><span>04</span>梯度下降</a>
+      <a href="#lesson-5"><span>05</span>反向传播</a>
     </nav>
     <details class="plan">
       <summary>后续课程计划</summary>
-      <ol start="5">
-        <li>反向传播与自动求导</li><li>词元与向量</li><li>注意力与 Q、K、V</li>
+      <ol start="6">
+        <li>词元与向量</li><li>注意力与 Q、K、V</li>
         <li>拼出 Transformer</li><li>本地训练 microGPT</li><li>从 microGPT 到聊天助手</li>
       </ol>
     </details>
@@ -296,6 +299,111 @@
       <details><summary>什么学习率能从起点一步到 100？</summary><p>选 0.5。A 增加 40，B 减少 40，预测为 80 − (−20) = 100。这个数值只适用于这里的特定问题。</p></details>
     </section>
     <a class="source" href="https://karpathy.github.io/2026/02/12/microgpt/#training-loop">原文对照 · Training loop ↗</a>
+  </article>
+  <article id="lesson-5" hidden>
+    <div class="eyebrow">第五课 　/　 反向传播与自动求导</div>
+    <h1>模型怎么知道该调哪个参数？</h1>
+    <p class="lead">模型预测的结果是 80，正确答案是 100。只知道“差了 20”，还不知道要把哪个参数调大、调多少。我们把一次训练慢放，看看三个参数各自起了什么作用。</p>
+    <div class="formula">预测 = A + 2 × B + 5 × C</div>
+    <p>开始时 A、B、C 都是 10，前面的 1、2、5 固定不动。猜一猜，同样增加 0.01，哪个参数对预测的影响最大？</p>
+    <section class="lab">
+      <div class="lab-label">实验 05-A　一次训练的三个步骤</div>
+      <h3>先向下算结果，再向上找原因</h3>
+      <p class="text-small">选目标 100，点「播放全过程」。也可以单独点一个步骤。每次播放都从同一组参数开始。</p>
+      <div id="bp-flow">
+        <div class="bp-head">
+          <div class="viz-controls" role="group" aria-label="选择目标值">
+            <span>目标</span>
+            <button type="button" class="btn" data-goal="100" aria-pressed="true">100</button>
+            <button type="button" class="btn" data-goal="80" aria-pressed="false">80</button>
+            <button type="button" class="btn" data-goal="60" aria-pressed="false">60</button>
+          </div>
+          <span class="text-small text-muted">学习率 0.01</span>
+        </div>
+        <div class="viz-controls" role="group" aria-label="选择观察步骤">
+          <button type="button" class="btn" data-phase="0" aria-pressed="true">前向计算</button>
+          <button type="button" class="btn" data-phase="1" aria-pressed="false">反向传播</button>
+          <button type="button" class="btn" data-phase="2" aria-pressed="false">更新后</button>
+        </div>
+        <svg class="bp-graph" role="img" aria-label="从三个参数计算预测和损失，再反向计算梯度" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="bp-head">
+          <button type="button" class="btn btn-primary" data-run>播放全过程</button>
+          <span data-stage class="text-small tabular-nums"></span>
+        </div>
+        <div class="sr-only" data-bp-announce aria-live="polite"></div>
+      </div>
+      <p class="bp-explanation"></p>
+    </section>
+    <h2>第一步，往前算出预测和损失</h2>
+    <p>三个参数分别贡献 10、20 和 50，加起来就是 80。沿用第四课的扣分规则，把误差平方后除以 2。</p>
+    <div class="sequence"><span>预测 <b>80</b></span><span>误差 <b>80 − 100 = −20</b></span><span>损失 <b>200</b></span></div>
+    <p>误差带有方向，负号说明猜低了。损失衡量偏得有多远。猜 120 的损失也是 200，但接下来要调的方向恰好相反。</p>
+    <h2>第二步，沿计算路线反过来问</h2>
+    <p>我们真正想知道的是，<strong>每个参数单独增大一丁点，损失会往哪边变、变得有多快？</strong>把这三个变化率放在一起，就是损失对参数的梯度。</p>
+    <p>先从终点往回走一站。把预测从 80 提高到 80.01，损失会从 200 降到 199.80005。变化量约为 −0.2，除以刚才增加的 0.01，得到约 −20。步子越小，这个比值就越接近 −20。</p>
+    <details class="supplement">
+      <summary>为什么动画从 1 开始，下一站却是 −20？</summary>
+      <p>损失对它自己的变化率是 1，增加多少就变化多少。所以反向传播从 1 出发。沿着本课的损失计算往回走，「平方再除以 2」这一步的变化率正好是原来的误差，「减去目标」对预测的变化率是 1。乘起来是 1 × (−20) × 1 = −20。</p>
+      <p>这里的数值刚好和误差相同，原因是我们选了这个损失函数。换成第一课的交叉熵，计算方法也会随之变化。</p>
+    </details>
+    <p>再往回走一站。A 增加一点，预测跟着增加同样多。B 有两倍的作用，C 有五倍的作用。所以回传到三个参数时，分别乘上 1、2 和 5。</p>
+    <div class="sequence"><span>A　−20 × 1 = <b>−20</b></span><span>B　−20 × 2 = <b>−40</b></span><span>C　−20 × 5 = <b>−100</b></span></div>
+    <p>这叫作<strong>链式法则</strong>。顺着同一条路线，把每一步的变化率乘起来。反向传播先算出大家共用的 −20，再把它分别传回三条路线。到这一步，A、B、C 的值仍然都是 10。</p>
+    <p>例如，C 的梯度是 −100，意思是在当前点附近，C 增加 0.01，损失大约下降 1。它描述的是局部变化率，不能直接拿来当作要调整的数值。</p>
+    <h2>第三步，用梯度更新参数</h2>
+    <p>用最简单的梯度下降，学习率取 0.01。每个参数都减去「学习率 × 自己的梯度」。例如 C 从 10 变成 10 − 0.01 × (−100) = 11。</p>
+    <div class="sequence"><span>A　10 → <b>10.2</b></span><span>B　10 → <b>10.4</b></span><span>C　10 → <b>11</b></span></div>
+    <p>重新做一次前向计算，预测变成 10.2 + 20.8 + 55 = <strong>86</strong>，损失从 200 降到 <strong>98</strong>。三个参数同时更新，计算时都用了更新前的梯度。</p>
+    <p>把目标换成 60，看一看三个梯度的符号。然后把目标设成 80，观察为什么程序完成了整轮计算，参数却没变。</p>
+    <h2>同一个参数走两条路怎么办？</h2>
+    <p>现在换成 Karpathy 教材里的小例子。令 a = 2、b = 3，计算 <span class="equation">a × b + a</span>。这次直接研究这个结果随 a 的变化，不再套用上面的平方损失。</p>
+    <section class="lab">
+      <div class="lab-label">实验 05-B　共享参数的两条路线</div>
+      <h3>拨动一次 a，观察两条路</h3>
+      <p class="text-small">先选 b = 3，给 a 加 0.01。再试 b = −1，观察两条路会不会相互抵消。</p>
+      <div id="bp-branches">
+        <div class="bp-head">
+          <div class="viz-controls" role="group" aria-label="选择 b 的值">
+            <span>b 的值</span>
+            <button type="button" class="btn" data-b="3" aria-pressed="true">3</button>
+            <button type="button" class="btn" data-b="0" aria-pressed="false">0</button>
+            <button type="button" class="btn" data-b="-1" aria-pressed="false">−1</button>
+          </div>
+          <button type="button" class="btn" data-nudge aria-pressed="false">给 a 加 0.01</button>
+        </div>
+        <svg class="bp-split" role="img" aria-label="a 经过乘法和直接相加两条路径影响最终结果"></svg>
+        <output data-paths aria-live="polite"></output>
+      </div>
+    </section>
+    <p>当 b = 3 时，a 增加 0.01，上面那条路贡献 0.03，下面那条路贡献 0.01。合计增加 0.04，所以对 a 的变化率是 4。把 b 换成 −1，一条路减少 0.01，另一条路增加 0.01，总和就不变了。</p>
+    <p><strong>同一条路径上的变化率相乘，多条路径回到同一个参数时，贡献相加。</strong>这解释了为什么一个参数明明参与计算，梯度却可能是 0。</p>
+    <h2>自动求导是怎样“自动”的？</h2>
+    <p>你可以把计算过程想成一张有向路线图。做前向计算时，每个运算记下自己用了哪些输入，以及各自的局部变化率。比如乘法用到了 a 和 b，对 a 的局部变化率就是 b。程序再按照从结果到输入的顺序，自动把这些变化率组合起来。</p>
+    <p>这个例子用的是<strong>反向模式自动求导</strong>。有许多参数、最终只算出一个损失时，各条路线可以共用已经算出的结果。即使模型里有一百万个参数，也无需为每一个参数重新跑一遍完整预测。</p>
+    <details class="supplement">
+      <summary>看懂 microGPT 里的 loss.backward()</summary>
+      <p>在 Karpathy 的 Python 代码中，<code>Value</code> 同时保存数值、梯度和输入之间的关系。调用 <code>loss.backward()</code> 后，每个参数的 <code>.grad</code> 就记录了损失对它的变化率。</p>
+      <pre>child.grad += local_grad * v.grad</pre>
+      <p>右边的乘法把梯度沿一条边往回传。左边的 <code>+=</code> 表示累加，因此同一个数通过第二条路收到的贡献会加到第一条上。等来自后续运算的贡献收齐后，才继续往前传。</p>
+      <p>下一步才由优化器修改参数。本课用普通梯度下降便于心算。microGPT 用 Adam，还会参考之前的梯度。一次更新完成后，教材会清空梯度，准备下一次训练。</p>
+    </details>
+    <p>回到第一课的名字模型，程序先预测下一个字母，再根据原文计算交叉熵损失。从这个损失反向传回去，就能算出 4,192 个参数各自的梯度。换了任务，求梯度和用梯度更新参数这两个步骤依然分得开。</p>
+    <section class="practice">
+      <h2>第五课自测</h2>
+      <div class="quick-check">
+        <p><strong>预测是 80，目标换成 60。此时 C 的梯度是多少？</strong></p>
+        <div class="viz-controls" role="group" aria-label="选择 C 的梯度">
+          <button class="btn" type="button" aria-pressed="false" data-feedback="方向相反了。现在预测偏高，继续增大 C 会让损失变大。">−100</button>
+          <button class="btn" type="button" aria-pressed="false" data-feedback="这是损失对预测的变化率。再沿着 C 这条路往回走，还要乘以 5。">+20</button>
+          <button class="btn" type="button" aria-pressed="false" data-feedback="答对了。预测比目标高 20，乘以 5 得到 +100。学习率为 0.01 时，C 应该减小 1。">+100</button>
+        </div>
+        <output aria-live="polite"></output>
+      </div>
+      <details><summary>点完「反向传播」，三个参数的值是多少？</summary><p>依然都是 10。反向传播算出梯度，负责修改数值的是优化器。</p></details>
+      <details><summary>当目标为 80，梯度全为 0。这能证明三个参数没用吗？</summary><p>不能。此时这道题已经预测正确，损失在最低点。换个目标，梯度就可能重新出现。</p></details>
+      <details><summary>若结果是 a × b + a，b 改成 5，a 增加 0.01，结果会增加多少？</summary><p>第一条路径增加 0.05，第二条增加 0.01，合计增加 0.06。结果对 a 的变化率为 6。</p></details>
+    </section>
+    <a class="source" href="https://karpathy.github.io/2026/02/12/microgpt/#autograd">原文对照 · Autograd ↗</a>
   </article>
   <div class="pager"><a id="prev" hidden>上一课</a><a id="next">下一课</a></div>
   <footer>参考 Andrej Karpathy 的 <a href="https://karpathy.github.io/2026/02/12/microgpt/">microGPT</a> 编写的独立中文教学实验。</footer>
