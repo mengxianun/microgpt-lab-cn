@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>微型 GPT 实验室 · 前五课术语与例题</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<style>
+:root{--ink:#193332;--soft:#536662;--green:#006e60;--rust:#9d4418;--rule:#d4e2dc;--sheet:#fffefa;--ice:#ecf6f1;--sand:#fff0de;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--sheet);color:var(--ink);font:16px/1.75 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(94%,950px);margin:auto;padding:0 12px}
+a{color:var(--green);text-underline-offset:4px}a:hover{color:var(--rust)}nav,header,.bar,.tools{display:flex;align-items:center;justify-content:space-between;gap:1em;flex-wrap:wrap}header{min-height:70px;border-bottom:1px solid var(--rule);font-size:.9em;padding-block:12px}header strong{letter-spacing:.1em}nav{gap:1.4em}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.4;letter-spacing:.01em}h1{font-size:clamp(27px,4.7vw,43px);font-weight:700;margin:12px 0 20px}h2{font-size:clamp(23px,3vw,28px);margin:0 0 14px}h3{font-size:1.15em;margin:1.2em 0 .55em}
+section{margin:44px 0 62px;scroll-margin-top:22px}
+.intro{color:var(--soft);max-width:46em}.label,.no{font:600 .82em/1.3 Consolas,monospace;letter-spacing:.105em;color:var(--green);display:inline-block;margin-right:.7em}
+.map{display:grid;grid-template-columns:1fr 1fr;margin:24px 0 14px;border-block:1px solid var(--rule);gap:1px;background:var(--rule)}
+.panel{padding:20px 14px;background:var(--sheet);break-inside:avoid}.panel h3{font-size:1em;margin:0 0 1.1em;text-align:center;font-weight:500}
+.eq{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;align-items:flex-start;margin:8px 0;font-size:clamp(18px,2.6vw,23px);line-height:1.8}
+.eq span{display:grid;text-align:center;gap:6px}.eq b{font-weight:550;letter-spacing:.02em;color:var(--green);background:var(--ice);border-bottom:2px solid var(--green);padding:0 8px}.eq small{font-size:13px;color:var(--soft);line-height:1.3}.eq span:last-child b{background:var(--sand);color:var(--rust);border-color:var(--rust)}
+aside{padding:13px 18px;background:var(--ice);border-left:3px solid var(--green);margin:18px 0;break-inside:avoid}strong{color:var(--green)}
+table{width:100%;border-spacing:0;border-collapse:collapse;margin:18px 0}th,td{text-align:left;border-bottom:1px solid var(--rule);padding:11px 14px;vertical-align:top}th{font-weight:600;color:var(--green)}thead{background:var(--ice)}tbody th{width:20%}td{width:40%}tr,.term{break-inside:avoid}
+li+li{margin-top:9px}ol{padding-left:1.4em}li::marker{color:var(--green);font-weight:600}section p+p{margin-top:10px}
+#terms{border-top:2px solid var(--green);padding-top:28px}.tools{justify-content:flex-start;gap:12px;margin:18px 0}.tools label{font-size:.94em;font-weight:600}input,button{background:transparent;border-radius:5px;border:1px solid var(--rule);font:inherit;padding:8px 13px;color:inherit;max-width:100%}button{color:var(--green);cursor:pointer}button:hover{background:var(--ice)}input{flex:1;min-width:170px;background:white}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+#count{font-size:.88em;color:var(--soft)}.jump{justify-content:flex-start;gap:8px 1.35em;font-size:.92em}.group{margin-top:34px;scroll-margin-top:20px}.group h3{border-bottom:1px solid var(--green);padding-bottom:12px}dl{margin:0}.term{display:grid;grid-template-columns:28% 1fr;gap:1em;border-bottom:1px solid var(--rule);padding:14px 0}dt{font-weight:600;color:var(--ink)}dt small{display:block;font-size:.85em;font-weight:400;color:var(--soft)}dd{margin:0}
+footer{border-top:1px solid var(--rule);padding:18px 12px 46px;color:var(--soft);font-size:.92em}footer a{display:inline-block;margin-right:15px}[hidden]{display:none!important}code{font: .95em Consolas,monospace;overflow-wrap:anywhere}
+@media screen and (max-width:760px){
+.map,.term{grid-template-columns:1fr}.term{gap:.35em}.panel{padding:18px 0}.eq{gap:4px}.eq b{padding:0 5px}.eq small{font-size:12px}header{gap:8px}dt small{display:inline;font-size:.8em;margin-left:.7em}section{margin:32px 0 38px}.tools{gap:9px}.tools label{width:100%}
+table,tbody,tr,td,tbody th{display:block;width:100%}thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}tr{border-top:1px solid var(--rule);padding:12px 0}td,th{border:0;padding:3px 0}td:before{content:attr(data-label);font-size:.82em;display:inline-block;color:var(--soft);margin-right:.6em;border:1px solid var(--rule);padding:0 .3em;border-radius:3px}
+}
+@media screen and (max-width:430px){header nav{gap:10px;width:100%;font-size:13px}header button{padding:6px}h1{text-wrap:balance}}
+@page{size:A4;margin:15mm}
+@media print{
+body{font-size:10.5pt;line-height:1.55;background:white;print-color-adjust:exact}main,footer{width:100%;padding:0}header,.tools,.jump,.no-print,#count,#empty{display:none!important}
+section{margin:0}section+section,.group+.group{break-before:page}h1{font-size:22pt}h2{font-size:17pt}h3{font-size:13pt;break-after:avoid}#terms{padding-top:0;border:none}.term{gap:1em;padding:8px 0}.group{margin-top:12px}.group h3{margin-top:0}.group[hidden]{display:block!important}.term[hidden]{display:grid!important}th,td{padding:8px}footer{padding-top:12px;margin-top:16px;border:0}.panel{padding:13px 5px}.eq{font-size:15pt}.eq small{font-size:9pt}
+}
+@media print{
+ #case,#flow{font-size:10.25pt;line-height:1.45}
+ #case h3,#flow h3{margin:.85em 0 .4em}
+ .map,table{margin:12px 0}
+ th,td{padding:5px 7px}
+ aside{margin:12px 0;padding:10px 14px}
+ .panel{padding:10px 5px}
+}
+@media screen and (prefers-color-scheme:dark){
+ :root{--ink:#e5eeeb;--soft:#b0c4c1;--green:#7de0c9;--rust:#f4b075;--rule:#36514c;--sheet:#111b1c;--ice:#203c38;--sand:#43321e;color-scheme:dark}
+ input{background:#192727}
+}
+</style>
+</head>
+<body id="top">
+<header><a href="index.html#lesson-5-extra"><strong>← 第五课补充实验</strong></a><nav aria-label="目录"><a href="#case">公式图</a><a href="#flow">流程对照</a><a href="#terms">查术语</a><button type="button" id="print">打印全本</button></nav></header>
+<main>
+<section id="case">
+<span class="label">MICROGPT　/　01 — 05</span>
+<h1>从一张小票，读懂一次训练</h1>
+<p class="intro">小票只写了 2 杯咖啡、3 个三明治，合计 60 元。没有优惠或附加费。我们猜每杯咖啡 A 元、每个三明治 B 元，先从 A = 5、B = 10 开始。模型怎样从总额判断单价该往哪儿调？</p>
+<div class="map">
+<div class="panel"><h3><span class="no">01</span>估算总额</h3><div class="eq"><span><b>2A + 3B</b><small>数量 × 单价再相加</small></span>=<span><b>40</b><small>预测 ŷ</small></span></div></div>
+<div class="panel"><h3><span class="no">02</span>检查差距</h3><div class="eq"><span><b>40</b><small>预测 ŷ</small></span>−<span><b>60</b><small>目标 y</small></span>=<span><b>−20</b><small>误差 e</small></span></div></div>
+<div class="panel"><h3><span class="no">03</span>给这次误差打分</h3><div class="eq"><span><b>½</b><small>系数</small></span>×<span><b>(−20)²</b><small>误差平方</small></span>=<span><b>200</b><small>损失 L</small></span></div></div>
+<div class="panel"><h3><span class="no">04</span>看总额对损失的影响</h3><div class="eq"><span><b>dL/dŷ</b><small>损失对预测的导数</small></span>=<span><b>40 − 60</b><small>预测 − 目标</small></span>=<span><b>−20</b><small>此处斜率</small></span></div></div>
+<div class="panel"><h3><span class="no">05</span>沿 A 这条路线反传</h3><div class="eq"><span><b>−20</b><small>dL/dŷ</small></span>×<span><b>2</b><small>∂ŷ/∂A</small></span>=<span><b>−40</b><small>∂L/∂A</small></span></div></div>
+<div class="panel"><h3><span class="no">06</span>更新 A，B 同步更新</h3><div class="eq"><span><b>5</b><small>旧 A</small></span>−<span><b>0.01</b><small>学习率 η</small></span>×<span><b>(−40)</b><small>A 的偏导</small></span>=<span><b>5.4</b><small>新 A</small></span></div></div>
+</div>
+<p>三明治有 3 个，所以 B 这条路线的偏导是 (−20) × 3 = −60。两条路线合起来给出 <strong>∇L = (−40, −60)</strong>。B 更新到 10 − 0.01 × (−60) = 10.6。</p>
+<h3>为什么用 ½(ŷ − y)²？</h3>
+<p>假设两单都应收 60 元，分别估成了 40 元和 80 元。直接平均带符号的误差会得到 0，掩盖了两次失误。把每次的误差先平方，就会把两次错误都计入损失。误差翻倍，代价变成四倍。如果希望代价只翻倍，可以选绝对误差。</p>
+<p>乘 ½ 能让求导时的 2 抵消。去掉它，最低点的位置不变，梯度会放大一倍。同一学习率下，普通梯度下降的步子也会加倍。</p>
+<h3>亲手验证一次偏导</h3>
+<p>保持 B 不动，让 A 从 5 临时涨到 5.01，预测变为 40.02，损失变为 199.6002。损失每元的平均变化是 (199.6002 − 200) ÷ 0.01 = −39.98。把试探幅度缩到 0.001，结果是 −39.998，越来越接近 −40。</p>
+<aside><strong>先确定谁跟着谁变。</strong> 同样把咖啡单价抬高一点，总额的变化率是 +2，损失的变化率是 −40。总额升高，同时预测更接近 60，这两件事可以一起发生。</aside>
+</section>
+<section id="flow">
+<span class="label">05　/　训练流程</span>
+<h2>同样的步骤，换成预测下一个字母</h2>
+<p>对照两种训练任务。小票模型用一张单据算完一次更新，名字模型用第一课的 <b>emma</b> 训练。我们重点看读到 <b>em</b> 的位置，概率为教学示例。</p>
+<table>
+<thead><tr><th scope="col">训练环节</th><th scope="col">估算小票总额</th><th scope="col">预测下一个字母</th></tr></thead>
+<tbody>
+<tr><th scope="row">1　准备数据</th><td data-label="小票">单据记录了数量 2、3 和实付总额 60。</td><td data-label="名字">原文是 emma。取前缀 em，接下来的真实字母是 m。</td></tr>
+<tr><th scope="row">2　输入模型</th><td data-label="小票">输入两种商品的数量 (2, 3)。</td><td data-label="名字">把词元编号转换成向量，加上位置信息。</td></tr>
+<tr><th scope="row">3　加权计算</th><td data-label="小票">2 × 5 + 3 × 10 = 40。</td><td data-label="名字">通过注意力等运算汇集上文信息，再由网络加工。</td></tr>
+<tr><th scope="row">4　激活函数</th><td data-label="小票">输出层直接给出金额。即使加上 ReLU，此处正数 40 也原样通过，局部斜率为 1。</td><td data-label="名字">前馈网络中使用 ReLU，保留正值、把负值变为 0。</td></tr>
+<tr><th scope="row">5　得到预测</th><td data-label="小票">预测总额是 40 元，目标是 60 元。</td><td data-label="名字">把各个候选词元的分数换成概率。假设给 m 的概率是 25%。</td></tr>
+<tr><th scope="row">6　计算损失</th><td data-label="小票">½ × (40 − 60)² = 200。</td><td data-label="名字">该位置的交叉熵为 −ln(0.25) ≈ 1.386。训练时会把名字各预测位置的损失取平均。</td></tr>
+<tr><th scope="row">7　反向传播</th><td data-label="小票">用旧参数算出 A、B 的偏导 −40、−60。两个单价还没变。</td><td data-label="名字">从平均损失开始调用 loss.backward()，算出每个参数的梯度。</td></tr>
+<tr><th scope="row">8　更新参数</th><td data-label="小票">普通梯度下降，学习率 0.01。A、B 同时变成 5.4、10.6。</td><td data-label="名字">Adam 结合当前与过去的梯度更新参数，然后清空梯度，为下一步做准备。</td></tr>
+<tr><th scope="row">9　继续训练</th><td data-label="小票">用原单据复查，预测 42.6，损失 151.38。再用其他单据训练。</td><td data-label="名字">继续用名字练习。观察许多次预测的平均表现，单次损失有时也会上升。</td></tr>
+</tbody>
+</table>
+<h3>只练这一张小票，能找出真实单价吗？</h3>
+<p>A = 15、B = 10 和 A = 12、B = 12 都能算出 60 元。再来一张“1 杯咖啡 + 1 个三明治 = 25 元”的小票，前一组符合，后一组算出 24 元。不同组合提供了新的信息。</p>
+<h3>同一个参数走两条路，变化率为什么是 7？</h3>
+<p>如果 L = ab + ac，固定 b = 3、c = 4，就有 L = 7a。当 a 从 2 变为 2.01，L 从 14 变为 14.07。沿着两条路分别计算，贡献是 3 和 4，所以 ∂L/∂a = 3 + 4 = 7。</p>
+<aside><strong>反向传播的两条规则</strong>　沿一条路，把每一步的局部导数相乘。同一个参数通过几条路影响结果，把各条路的贡献相加。</aside>
+<p>教材对照　<a href="https://karpathy.github.io/2026/02/12/microgpt/#autograd">自动求导</a>　<a href="https://karpathy.github.io/2026/02/12/microgpt/#training-loop">名字模型的训练循环</a></p>
+</section>
+<section id="terms">
+<h2>前五课术语速查</h2>
+<p class="intro no-print">输入“偏导”“ReLU”或“学习率”等关键词。打印时保留全部词条。</p>
+<nav class="jump no-print" style="margin-top:12px" aria-label="配套学习"><a href="index.html#lesson-5-extra">← 第五课补充实验</a><a href="#case">公式图</a><a href="#flow">流程对照</a><button id="print-terms" type="button">打印全本</button></nav>
+<div class="tools"><label for="query">中英文检索</label><input type="search" placeholder="输入术语、符号或例子" id="query" autocomplete="off"><button id="clear" type="button">清除</button><output id="count" aria-live="polite"></output></div>
+<nav class="jump" aria-label="术语分类"><a href="#g0">01 数据与学习</a><a href="#g1">02 神经元</a><a href="#g2">03 网络</a><a href="#g3">04 损失与更新</a><a href="#g4">05 求导与反传</a></nav>
+<p id="empty" hidden>没有匹配的词条。试试“导数”或“梯度”。</p>
+<div class="group" id="g0"><h3><span class="no">01</span>模型怎样从例子里学</h3><dl><div class="term"><dt>人工智能与机器学习 <small lang="en">AI · Machine learning</small></dt><dd>人工智能涵盖让机器执行智能任务的多种方法。机器学习是其中一类，用数据改进模型在任务上的表现。</dd></div>
+<div class="term"><dt>模型与参数 <small lang="en">Model · Parameter</small></dt><dd>模型是从输入算出预测的一套规则。规则里能通过训练调节的数字叫参数。小票模型的参数是 A、B。</dd></div>
+<div class="term"><dt>训练样本 <small lang="en">Training example</small></dt><dd>一次练习用的材料。一张小票就是一个样本，数量是输入，实付总额是目标。</dd></div>
+<div class="term"><dt>监督学习 <small lang="en">Supervised learning</small></dt><dd>给出输入和对应答案，让模型从中学习。例如用多张有总额的小票学习单价。</dd></div>
+<div class="term"><dt>自监督学习 <small lang="en">Self-supervised learning</small></dt><dd>从原材料本身提取答案。名字 emma 中，前缀 em 的下一个字母 m 就能当作目标。</dd></div>
+<div class="term"><dt>训练与推理 <small lang="en">Training · Inference</small></dt><dd>训练用样本和损失改进参数。推理用当前参数做预测，例如给出一个新名字，通常不更新权重。</dd></div>
+<div class="term"><dt>泛化与过拟合 <small lang="en">Generalization · Overfitting</small></dt><dd>泛化是学到的规律在新样本上也管用。训练题做得很好、换到同类新题就明显变差，可能出现了过拟合。</dd></div>
+<div class="term"><dt>大语言模型与 GPT <small lang="en">LLM · GPT</small></dt><dd>语言模型可以为接下来的词元分配概率。GPT 是生成式预训练 Transformer。microGPT 用很小的规模演示相同的训练思路。</dd></div>
+<div class="term"><dt>词元与分词器 <small lang="en">Token · Tokenizer</small></dt><dd>词元是模型处理文本的单位。分词器负责切分并映射为编号。名字实验里，一个英文字母就是一个词元，另有表示边界的特殊词元。</dd></div>
+<div class="term"><dt>上下文与概率 <small lang="en">Context · Probability</small></dt><dd>上下文是预测时能看到的内容，例如 em。概率表示模型给各个候选的可能性，所有候选概率之和为 1。</dd></div></dl></div>
+<div class="group" id="g1"><h3><span class="no">02</span>一个神经元怎样计算</h3><dl><div class="term"><dt>输入与特征 <small lang="en">Input · Feature</small></dt><dd>描述当前样本的数字。x₁ = 2 表示咖啡有两杯，x₂ = 3 表示三明治有三个。换小票时这两个数可以变。</dd></div>
+<div class="term"><dt>权重 <small lang="en">Weight</small></dt><dd>乘在输入上的可学习系数。小票中 A = 5、B = 10 是两种单价的当前估计。权重属于参数。</dd></div>
+<div class="term"><dt>加权和 <small lang="en">Weighted sum</small></dt><dd>每个输入乘以各自的权重，再加在一起。x₁A + x₂B = 2 × 5 + 3 × 10 = 40。</dd></div>
+<div class="term"><dt>偏置 <small lang="en">Bias</small></dt><dd>加权和之外另加的可学习常数。例如每单固定包装费 b，预测就变成 2A + 3B + b。练习没设这个参数。</dd></div>
+<div class="term"><dt>神经元 <small lang="en">Neuron</small></dt><dd>一个计算单元。常见做法是先求加权和、加偏置，再用激活函数处理。小票模型只需要一个线性输出。</dd></div>
+<div class="term"><dt>激活函数与 ReLU <small lang="en">Activation function · ReLU</small></dt><dd>激活函数决定怎样把计算结果传下去。ReLU(z) = max(0, z)，负数变成 0，正数原样通过。它在 0 处有折角。</dd></div></dl></div>
+<div class="group" id="g2"><h3><span class="no">03</span>从单个神经元到网络</h3><dl><div class="term"><dt>神经网络 <small lang="en">Neural network</small></dt><dd>把计算单元按一定方式连接起来。前面单元的输出可以成为后面单元的输入。</dd></div>
+<div class="term"><dt>输入层、隐藏层、输出层 <small lang="en">Input · Hidden · Output layer</small></dt><dd>输入层接收数据，隐藏层计算中间特征，输出层产生最终的数值或分数。最简单的线性模型可以没有隐藏层。</dd></div>
+<div class="term"><dt>全连接层 <small lang="en">Dense layer</small></dt><dd>每个输出单元都从每个输入得到一条带权连接。3 个输入、5 个输出共有 15 个权重，若每个输出另加 1 个偏置，参数合计 20 个。</dd></div>
+<div class="term"><dt>线性与非线性 <small lang="en">Linearity · Nonlinearity</small></dt><dd>只做加权求和，多层可以合并成一层。即使加了偏置也能合并成一次加权求和加偏置。ReLU 使网络有能力表达更复杂的分段关系。</dd></div>
+<div class="term"><dt>多层感知机 <small lang="en">MLP</small></dt><dd>多层全连接计算组成的前馈网络，通常在隐藏层使用非线性激活函数。</dd></div>
+<div class="term"><dt>异或 <small lang="en">XOR</small></dt><dd>两个输入恰好有一个是 1 时输出 1，否则输出 0。带非线性隐藏层的小网络可以学会这个规则。</dd></div>
+<div class="term"><dt>向量与嵌入 <small lang="en">Vector · Embedding</small></dt><dd>向量是一列有顺序的数。词元嵌入把一个词元编号映射成模型会学习的向量，用于后续计算。</dd></div>
+<div class="term"><dt>注意力与 Transformer <small lang="en">Attention · Transformer</small></dt><dd>注意力让模型根据当前位置的需要，给上下文各位置的信息分配权重。Transformer 是组合注意力、前馈网络等部分的模型架构。</dd></div></dl></div>
+<div class="group" id="g3"><h3><span class="no">04</span>怎样定义好坏，怎样走一步</h3><dl><div class="term"><dt>预测值与目标值 <small lang="en">Prediction · Target</small></dt><dd>ŷ 读作“y 帽”，是估出来的 40。y 是要对照的 60。目标也常写成 t。</dd></div>
+<div class="term"><dt>误差 <small lang="en">Signed error</small></dt><dd>这里约定 e = ŷ − y。结果 −20 表示少估了 20 元。若预测是 80，误差就是 +20。</dd></div>
+<div class="term"><dt>损失函数与损失值 <small lang="en">Loss function · Loss value</small></dt><dd>损失函数是打分规则 L = ½(ŷ − y)²。代入当前数字得到的 200 才是这次的损失值，越低越好。</dd></div>
+<div class="term"><dt>半平方损失 <small lang="en">Half squared error</small></dt><dd>L = ½e²。误差从 10 变成 20，损失从 50 变成 200。常用的均方误差 MSE 则是对多个误差的平方取平均，通常不含 ½。</dd></div>
+<div class="term"><dt>绝对误差 <small lang="en">Absolute error</small></dt><dd>L = |e|。错 20 的代价是错 10 的两倍。它受个别大误差影响较小，在 e = 0 处需要约定怎样处理斜率。</dd></div>
+<div class="term"><dt>交叉熵 <small lang="en">Cross-entropy</small></dt><dd>当正确答案是一个确定的词元时，损失为 −ln p，p 是给它的概率。例如 p 从 0.1 变成 0.8，损失约从 2.30 降到 0.22。ln 是自然对数。</dd></div>
+<div class="term"><dt>学习率 <small lang="en">Learning rate · η</small></dt><dd>控制更新步幅的数。普通梯度下降中，学习率与对应偏导的乘积决定参数改多少。0.01 搭配偏导 −40，A 就增加 0.4。</dd></div>
+<div class="term"><dt>梯度下降 <small lang="en">Gradient descent</small></dt><dd>先在同一组旧参数上算完梯度，再执行 新参数 = 旧参数 − 学习率 × 梯度。步子足够小且梯度非零时，通常能降低当前损失。</dd></div>
+<div class="term"><dt>收敛、振荡与发散 <small lang="en">Convergence · Oscillation · Divergence</small></dt><dd>逐渐趋于稳定叫收敛，来回跨过某个位置叫振荡，越走越远就是一种发散。振荡时幅度可能缩小、保持不变或扩大。</dd></div>
+<div class="term"><dt>优化器与 Adam <small lang="en">Optimizer · Adam</small></dt><dd>优化器决定怎样用梯度改参数。普通梯度下降直接用当前梯度。Adam 还记录近期梯度和梯度平方的加权平均，为不同参数调整步幅。</dd></div></dl></div>
+<div class="group" id="g4"><h3><span class="no">05</span>变化率怎样传回参数</h3><dl><div class="term"><dt>前向传播 <small lang="en">Forward pass</small></dt><dd>按计算顺序从输入得到预测，训练时再对照目标算损失。小票中先算 40，再算 −20，最后得到 200。</dd></div>
+<div class="term"><dt>改变量 <small lang="en">Change · Δ</small></dt><dd>Δ 表示新值减旧值。A 从 5 临时变成 5.01，ΔA = 0.01。对应的 ΔL = 199.6002 − 200 = −0.3998。</dd></div>
+<div class="term"><dt>平均变化率 <small lang="en">Average rate of change</small></dt><dd>输出变化除以输入变化。固定 B 时，ΔL / ΔA = −0.3998 / 0.01 = −39.98。一定要先说清谁随谁变。</dd></div>
+<div class="term"><dt>导数与斜率 <small lang="en">Derivative · Slope</small></dt><dd>把试探幅度缩小到趋近 0，如果平均变化率趋向同一个数，这个数就是该点的导数。画成曲线，它是切线的斜率。</dd></div>
+<div class="term"><dt>偏导数 <small lang="en">Partial derivative · ∂</small></dt><dd>多变量函数中，先固定其他变量，只观察一个变量。∂L/∂A 读作“损失 L 对 A 的偏导数”，本题在 A = 5、B = 10 处为 −40。</dd></div>
+<div class="term"><dt>梯度 <small lang="en">Gradient · ∇</small></dt><dd>按参数顺序把偏导数排成向量。∇L = (∂L/∂A, ∂L/∂B) = (−40, −60)。口语里的“A 的梯度”指第一项。</dd></div>
+<div class="term"><dt>局部导数 <small lang="en">Local derivative</small></dt><dd>只看一次运算的输入输出。ŷ = 2A + 3B 对 A 的偏导是 2。L = ½e² 对 e 的导数是 e，在这里等于 −20。</dd></div>
+<div class="term"><dt>链式法则 <small lang="en">Chain rule</small></dt><dd>沿一条路径把局部导数相乘。A → ŷ → e → L，对应 2 × 1 × (−20) = −40。同一个参数经多条路径影响结果时，再把各路径的贡献相加。</dd></div>
+<div class="term"><dt>计算图 <small lang="en">Computation graph</small></dt><dd>把输入、中间结果和最终结果及其依赖关系画成图。一条箭头表示后面的计算用到了前面的数。</dd></div>
+<div class="term"><dt>自动求导 <small lang="en">Automatic differentiation</small></dt><dd>程序记录做过的基本运算，再根据每种运算的求导规则组合出导数。微调一分钱是用来核对答案的办法。</dd></div>
+<div class="term"><dt>反向传播 <small lang="en">Backpropagation</small></dt><dd>从损失开始沿计算图倒着传递并累加导数，高效算出每个参数的偏导。到此 A 和 B 的数值保持不变。</dd></div>
+<div class="term"><dt>训练步与轮次 <small lang="en">Step · Epoch</small></dt><dd>优化器做一次更新通常算一步。把整个训练集过一遍通常叫一轮。含许多样本的数据集，一轮里常会有很多步。</dd></div></dl></div>
+</section>
+</main>
+<footer><a href="#top" class="no-print">回到顶部 ↑</a><a href="index.html#lesson-5">重做第五课交互实验</a><a href="https://karpathy.github.io/2026/02/12/microgpt/">Andrej Karpathy · microGPT 原文</a></footer>
+<script>
+const input = document.querySelector("#query");
+const groups = [...document.querySelectorAll(".group")];
+const total = document.querySelectorAll(".term").length;
+function search(){
+  const words = input.value.trim().toLowerCase().split(/\s+/);
+  let count=0;
+  groups.forEach(g=>{
+    let shown=0;
+    g.querySelectorAll(".term").forEach(row=>{
+      const hit=words.every(s=>row.textContent.toLowerCase().includes(s));
+      row.hidden=!hit;
+      if(hit)shown++;
+    });
+    count+=shown;
+    g.hidden=!shown;
+    document.querySelector('a[href="#'+g.id+'"]').hidden=!shown;
+  });
+  document.querySelector("#count").textContent=count+" / "+total+" 条";
+  document.querySelector("#empty").hidden=!!count;
+}
+document.querySelector("#clear").addEventListener("click",()=>{input.value="";search();input.focus()});
+for(const b of document.querySelectorAll("#print, #print-terms")) b.addEventListener("click",()=>window.print());
+input.addEventListener("input",search);
+search();
+</script>
+</body>
+</html>

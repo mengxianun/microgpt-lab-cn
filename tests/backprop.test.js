@@ -1,7 +1,42 @@
 // Run with node --test tests/backprop.test.js
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const { value, forward, backward, oneStep, twoPaths } = require("../labs/backprop.js");
+const { value, forward, backward, oneStep, twoPaths, lessonEngine } = require("../labs/backprop.js");
+
+test("receipt gradients and simultaneous updates at each learning rate", () => {
+  const model = lessonEngine([2, 3]);
+  for (const [rate, expected, total, loss] of [
+    [.01, [5.4, 10.6], 42.6, 151.38],
+    [.05, [7, 13], 53, 24.5],
+    [.1, [9, 16], 66, 18],
+    [.5, [25, 40], 170, 6050]
+  ]) {
+    const {before, after} = model.oneStep(60, [5, 10], rate);
+    assert.equal(before.prediction.data, 40);
+    assert.equal(before.loss.data, 200);
+    assert.equal(before.prediction.grad, -20);
+    assert.deepEqual(before.params.map(x => x.grad), [-40, -60]);
+    assert.deepEqual(after.params.map(x => x.data), expected);
+    assert.ok(Math.abs(after.prediction.data-total) < 1e-10);
+    assert.ok(Math.abs(after.loss.data-loss) < 1e-10);
+  }
+});
+
+test("shrinking the price increment approaches each partial derivative", () => {
+  const model = lessonEngine([2, 3]);
+  const {before} = model.oneStep(60, [5, 10]);
+  before.params.forEach((p, i) => {
+    let distance = Infinity;
+    for (const h of [1, .1, .01, .001]) {
+      const trial = before.params.map((v, j) => model.value(v.data + (i === j ? h : 0)));
+      const slope = (model.forward(trial, 60).loss.data - before.loss.data) / h;
+      const gap = Math.abs(slope - p.grad);
+      assert.ok(gap < distance);
+      distance = gap;
+    }
+    assert.ok(distance < .005);
+  });
+});
 
 test("all three targets separate gradients from updates", () => {
   for (const [target, gradients, prediction, loss] of [

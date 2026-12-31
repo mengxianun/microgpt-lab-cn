@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="labs/widgets.css">
   <link rel="stylesheet" href="labs/backprop.css">
+  <link rel="stylesheet" href="labs/receipt.css">
   <script defer src="site.js"></script>
   <script defer src="labs/context.js"></script>
   <script defer src="labs/learn.js"></script>
@@ -17,6 +18,7 @@
   <script defer src="labs/network.js"></script>
   <script defer src="labs/descent.js"></script>
   <script defer src="labs/backprop.js"></script>
+  <script defer src="labs/receipt.js"></script>
 </head>
 <body>
 <a class="skip" href="#reading">跳到正文</a>
@@ -25,6 +27,7 @@
     <a class="brand" href="#lesson-1"><img src="mark.svg" alt="" width="34" height="34">微型 GPT 实验室</a>
     <div class="sources">
       <a href="https://karpathy.github.io/2026/02/12/microgpt/" target="_blank" rel="noopener noreferrer">英文原文 ↗</a>
+      <a href="notes.html#terms">术语速查</a>
       <a href="https://github.com/mengxianun/microgpt-lab-cn" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </div>
   </div>
@@ -38,6 +41,7 @@
       <a href="#lesson-3"><span>03</span>神经元的分工</a>
       <a href="#lesson-4"><span>04</span>梯度下降</a>
       <a href="#lesson-5"><span>05</span>反向传播</a>
+      <a href="#lesson-5-extra"><span>补充</span>小票与梯度</a>
     </nav>
     <details class="plan">
       <summary>后续课程计划</summary>
@@ -304,6 +308,7 @@
     <div class="eyebrow">第五课 　/　 反向传播与自动求导</div>
     <h1>模型怎么知道该调哪个参数？</h1>
     <p class="lead">模型预测的结果是 80，正确答案是 100。只知道“差了 20”，还不知道要把哪个参数调大、调多少。我们把一次训练慢放，看看三个参数各自起了什么作用。</p>
+    <p class="text-small">复习时可以直接去 <a href="#lesson-5-extra">第五课补充 · 小票与梯度</a>，或查阅 <a href="notes.html#terms">前五课术语速查表</a>。</p>
     <div class="formula">预测 = A + 2 × B + 5 × C</div>
     <p>开始时 A、B、C 都是 10，前面的 1、2、5 固定不动。猜一猜，同样增加 0.01，哪个参数对预测的影响最大？</p>
     <section class="lab">
@@ -404,6 +409,111 @@
       <details><summary>若结果是 a × b + a，b 改成 5，a 增加 0.01，结果会增加多少？</summary><p>第一条路径增加 0.05，第二条增加 0.01，合计增加 0.06。结果对 a 的变化率为 6。</p></details>
     </section>
     <a class="source" href="https://karpathy.github.io/2026/02/12/microgpt/#autograd">原文对照 · Autograd ↗</a>
+    <p class="supplement">接着试试 <a href="#lesson-5-extra">第五课补充实验</a>。把咖啡单价提高一分钱，看看总价和损失各变了多少。</p>
+  </article>
+  <article id="lesson-5-extra" hidden>
+    <div class="eyebrow">第五课补充　/　损失函数与梯度</div>
+    <h1>咖啡涨一分钱，损失怎么变？</h1>
+    <p class="lead">一张小票上写着 2 杯咖啡、3 个三明治，实付 60 元。两种单价都糊了。假设没有折扣或附加费，先猜咖啡每杯 5 元、三明治每个 10 元。怎样调整单价，才能让估算的总额更接近 60 元？</p>
+    <div class="formula">预测总额 ŷ = 2 × 单价 A + 3 × 单价 B = 40 元</div>
+    <p>输入是购买数量 2 和 3，参数是单价 A 和 B，目标是 60。先点「变化率」，固定 B，从 +1 到 +0.001 依次试一遍。再点「只调 B」，看哪个单价对损失影响更大。每次试探都从原价算起。</p>
+    <section id="receipt-map" class="lab" aria-label="一张小票的训练公式图">
+      <div class="lab-label">实验 05-C　从损失到更新</div>
+      <h3>一张小票里的四组公式</h3>
+      <div class="viz-controls" role="group" aria-label="查看公式">
+        <button class="btn" type="button" data-page="0" aria-pressed="true">损失</button>
+        <button class="btn" type="button" data-page="1" aria-pressed="false">变化率</button>
+        <button class="btn" type="button" data-page="2" aria-pressed="false">梯度</button>
+        <button class="btn" type="button" data-page="3" aria-pressed="false">更新</button>
+      </div>
+      <div class="rm-probe" hidden>
+        <div class="viz-controls" role="group" aria-label="只改变哪一个价格">
+          <button class="btn" type="button" data-param="0" aria-pressed="true">只调 A</button>
+          <button class="btn" type="button" data-param="1" aria-pressed="false">只调 B</button>
+        </div>
+        <div class="viz-controls" role="group" aria-label="单价增加量，单位元">
+          <button class="btn" type="button" data-h="1" aria-pressed="false">+1</button>
+          <button class="btn" type="button" data-h="0.1" aria-pressed="false">+0.1</button>
+          <button class="btn" type="button" data-h="0.01" aria-pressed="true">+0.01</button>
+          <button class="btn" type="button" data-h="0.001" aria-pressed="false">+0.001</button>
+        </div>
+      </div>
+      <div class="viz-controls rm-rate" role="group" aria-label="学习率" hidden>
+        <span class="text-small">学习率</span>
+        <button class="btn" type="button" data-rate="0.01" aria-pressed="true">0.01</button>
+        <button class="btn" type="button" data-rate="0.05" aria-pressed="false">0.05</button>
+        <button class="btn" type="button" data-rate="0.1" aria-pressed="false">0.1</button>
+        <button class="btn" type="button" data-rate="0.5" aria-pressed="false">0.5</button>
+      </div>
+      <div class="rm-equations tabular-nums" aria-live="polite" aria-atomic="true"></div>
+    </section>
+    <p class="text-small"><a href="notes.html#case">查看带标注的公式图</a>　<a href="notes.html#flow">对照小票和 GPT 的九个训练环节</a>　<a href="notes.html#terms">查阅 46 个术语</a></p>
+
+    <h2>损失为什么要平方，再除以 2？</h2>
+    <p>假设两套房子都卖了 100 万，模型分别估成 80 万和 120 万。带符号的误差是 −20 和 +20，平均为 0，掩盖了两次失误。我们希望高估、低估都算错，猜准时损失为 0。</p>
+    <section class="lab" id="loss-compare">
+      <div class="lab-label">实验 05-D　给同一次预测打分</div>
+      <h3>错 20 万的代价是错 10 万的几倍？</h3>
+      <label class="form-label" for="estimate">实际 100 万，估价 <output id="estimate-value" for="estimate">120</output> 万</label>
+      <input class="form-range" id="estimate" type="range" min="50" max="150" step="5" value="120" aria-describedby="compare-note">
+      <div class="metrics" aria-live="polite">
+        <span>误差 e<strong id="signed-error">+20</strong></span>
+        <span>绝对误差 |e|<strong id="absolute-error">20</strong></span>
+        <span>平方损失 e²<strong id="squared-error">400</strong></span>
+        <span>半平方损失 ½e²<strong id="half-error">200</strong></span>
+      </div>
+      <p class="text-small" id="compare-note">试试 110 万、120 万和 80 万。对比后两次的误差符号和损失。</p>
+    </section>
+    <p>误差的大小翻倍，绝对误差也翻倍，平方损失却变为四倍。想让大错付出更高代价，可以用平方损失。想减小少数异常值的影响，可以考虑绝对误差。</p>
+    <p>再乘 ½ 是为了方便求导。e² 对 e 的导数是 2e，乘 ½ 后刚好是 e。去掉 ½，最低点的位置不变，但梯度会翻倍，普通梯度下降用同样的学习率就会走两倍远。</p>
+    <details class="supplement">
+      <summary>为什么 ½e² 的导数刚好是 e？</summary>
+      <p>让误差从 e 增加到 e + h。损失的变化量等于 ½(e + h)² − ½e²，展开后得到 eh + ½h²。除以这次增加的 h，平均变化率就是 e + h/2。让 h 越来越接近 0，答案就越来越接近 e。</p>
+      <p>目标固定时，预测增加多少，误差也增加多少。所以本例中，损失对预测的导数也等于 e。换一种损失函数，求导的结果可能不同。</p>
+    </details>
+    <h2>换成 GPT，怎样评判一次预测？</h2>
+    <p>给出“床前明月”，原文下一个字是“光”。假设每个字是一个词元，我们关心模型给“光”分配了多少概率。记这个概率为 p。正确词元确定时，交叉熵损失为 <strong>−ln(p)</strong>，ln 表示自然对数。</p>
+    <div class="formula">给“光”的概率　1% → 10% → 80% → 99%<br>对应的损失　4.605 → 2.303 → 0.223 → 0.010</div>
+    <p>这些是假设的概率。只需注意，给正确答案的概率越高，损失越小。<a href="https://karpathy.github.io/2026/02/12/microgpt/#training-loop">microGPT 的训练循环</a>把一个名字中各个预测位置的损失取平均，用它计算梯度，再由 Adam 更新参数。</p>
+
+    <h2>变化率、导数和梯度怎样串在一起？</h2>
+    <p>回到那张小票。A 从 5 元临时调到 5.01 元，B 不变。总额从 40 增加到 40.02，损失却从 200 降到 199.6002。总额更接近 60 元了。</p>
+    <ol>
+      <li><strong>变化量</strong>是新值减旧值。单价变化 ΔA = 0.01，损失变化 ΔL = −0.3998。</li>
+      <li><strong>平均变化率</strong>说明一个量随另一个量变化得多快。总额对 A 的变化率是 0.02 ÷ 0.01 = 2，损失对 A 的平均变化率是 −0.3998 ÷ 0.01 = −39.98。</li>
+      <li><strong>导数</strong>描述某一点的瞬时变化率。把试探幅度缩到 0.001，损失的平均变化率为 −39.998。幅度趋近 0 时，这个比值趋近 −40。</li>
+      <li><strong>偏导数</strong>用来研究多个变量中的一个。刚才我们固定 B，只改变 A，得到的就是 ∂L/∂A。把 A 固定，改看 B，得到 ∂L/∂B = −60。</li>
+      <li><strong>梯度</strong>把偏导数按参数的顺序排在一起。本例中 ∇L = (−40, −60)。负号说明在当前位置把这两个单价分别调高一点，都能降低损失。</li>
+    </ol>
+
+    <h2>反向传播怎样省去逐个试价？</h2>
+    <p><strong>200</strong> 是损失的大小。反向传播要用到的是斜率。按半平方损失的求导规则，损失对预测的导数等于 40 − 60 = <strong>−20</strong>。沿着单价影响总额、总额影响损失的路线，把两段变化率相乘。</p>
+    <div class="formula">咖啡　∂L/∂A = (−20) × 2 = −40<br>三明治　∂L/∂B = (−20) × 3 = −60</div>
+    <p>这里乘的是购买数量。咖啡每杯涨一分钱，总价增加两分钱。三明治每个涨一分钱，总价增加三分钱。计算完梯度，单价仍然是 5 元和 10 元。</p>
+    <details class="supplement">
+      <summary>如果同一个参数出现在两条路上呢？</summary>
+      <p>L = ab + ac，固定 b = 3、c = 4，得到 L = 7a。把 a 从 2 改成 2.01，L 从 14 变为 14.07。两条路线分别贡献 3 和 4，所以 ∂L/∂a = 3 + 4 = 7。</p>
+    </details>
+
+    <h2>第四课最快的学习率，这里也合适吗？</h2>
+    <p>在上方实验的「更新」中，先选 0.01。优化器对每个旧参数减去学习率乘以对应的偏导。A 变成 5.4，B 变成 10.6。重新估算得到 42.6 元，损失从 200 降到 151.38。</p>
+    <p>换成 <a href="#lesson-4">第四课</a>里一步到达目标的 0.5，A 变成 25，B 变成 40。预测一下跳到 170 元，越过了目标 60 元，损失升到 6050。模型换了，单价对总额的影响也变了，适合的步幅需要重新判断。</p>
+    <section class="practice">
+      <h2>自己试三题，点开核对</h2>
+      <details>
+        <summary>① 模型甲每次都错 10 元，模型乙有 9 次正确、1 次错 100 元。比较 10 次预测的平均绝对误差和平均平方损失，谁更好？</summary>
+        <p>平均绝对误差都是 10 元。平均平方损失，甲是 10² = 100，乙是 100² ÷ 10 = 1000。用平方损失打分时，甲更好，因为那一次大错的代价很高。</p>
+      </details>
+      <details>
+        <summary>② 预测 = 3A + 4B，A = 2，B = 3，目标 30。用半平方损失，学习率 0.01，更新一步后两个参数是多少？</summary>
+        <p>预测 18，误差 −12，损失 72。对 A、B 的偏导分别为 −12 × 3 = −36 和 −12 × 4 = −48。一起更新后 A = 2.36，B = 3.48。新预测 21，新损失 40.5。</p>
+      </details>
+      <details>
+        <summary>③ 如果这张小票的损失降到了 0，模型一定找到了真实单价吗？</summary>
+        <p>不能确定。A = 15、B = 10 和 A = 12、B = 12 都能得到 60 元。再来一张“1 杯咖啡加 1 个三明治共 25 元”的小票，才能区分这两组答案。</p>
+      </details>
+    </section>
+    <p><a href="notes.html#flow">查看完整训练流程对照</a>　<a href="notes.html#terms">查术语与打印笔记</a></p>
   </article>
   <div class="pager"><a id="prev" hidden>上一课</a><a id="next">下一课</a></div>
   <footer>参考 Andrej Karpathy 的 <a href="https://karpathy.github.io/2026/02/12/microgpt/">microGPT</a> 编写的独立中文教学实验。</footer>

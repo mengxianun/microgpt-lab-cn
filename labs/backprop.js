@@ -1,5 +1,5 @@
 // The math is also used by the command-line checks in tests/backprop.test.js.
-function lessonEngine() {
+function lessonEngine(coefficients = [1, 2, 5]) {
   // Scalar reverse-mode automatic differentiation. Edges store local derivatives.
   function value(data, inputs = []) {
     return { data, inputs, grad: 0 };
@@ -33,7 +33,6 @@ function lessonEngine() {
     }
   }
 
-  const coefficients = [1, 2, 5];
   const rate = 0.01;
 
   function forward(params, target) {
@@ -44,10 +43,10 @@ function lessonEngine() {
     return {params, parts, prediction, error, loss};
   }
 
-  function oneStep(target) {
-    const before = forward([value(10), value(10), value(10)], target);
+  function oneStep(target, initial = coefficients.map(() => 10), learningRate = rate) {
+    const before = forward(initial.map(x => value(x)), target);
     backward(before.loss);
-    const changes = before.params.map(p => -rate * p.grad);
+    const changes = before.params.map(p => -learningRate * p.grad);
     const after = forward(before.params.map((p, i) => value(p.data + changes[i])), target);
     return {before, changes, after};
   }
@@ -63,7 +62,7 @@ function lessonEngine() {
   return {oneStep, twoPaths, forward, backward, value, coefficients, rate};
 }
 
-if (typeof module === "object" && module.exports) module.exports = lessonEngine();
+if (typeof module === "object" && module.exports) module.exports = { ...lessonEngine(), lessonEngine };
 if (typeof document !== "undefined") (() => {
 "use strict";
 const {oneStep, twoPaths, coefficients} = lessonEngine();
